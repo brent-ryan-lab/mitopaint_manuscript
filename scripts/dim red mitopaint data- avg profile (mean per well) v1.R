@@ -1,24 +1,21 @@
-# Title: dim red mitopaint data - avg profile (mean per well) v2
+# Title: dim red mitopaint data - avg profile (mean per well) v3
 # Step: 6 
 # R: 4.4.1
 # Author: Sarah Franks
 # Project: mitopaint manuscript
-# Last edit: 01-10-2026
+# Last edit: 02-12-2026
 
 # load packages ####
 library(data.table)
 library(Seurat)
 library(tidyverse)
 # set variables ####
-file_name <- "mPaintDR2_N2_FOV_WELL11"
+file_name <- "mPaintDR2_N2_FOV1_WELL1"
 redu_state <- "redu"
-integrate_state <- "integrated"
-dims_use <- 1:50
-k_param <- 16
-res <- 1
-perplexity <- 20
-max_iter <- 4000
-avg_profile <- FALSE
+integrate_state <- "unintegrated"
+npcs <- 20
+dims_use <- 1:20
+just_pca <- TRUE
 # load data ####
 # load data as df
 if (redu_state == "redu") {
@@ -158,6 +155,7 @@ pca <- list()
 # run pca on seurat
 df.seurat <- RunPCA(
   df.seurat,
+  npcs = npcs,
   # use all profiling features for the PCA
   features = rownames(df.seurat),
   # set seed so results are reproducible
@@ -297,6 +295,7 @@ DimPlot(
 # make tsne container to hold tsne results
 tsne <- list()
 # run tsne on seurat
+if (!just_pca) {
 df.seurat <- RunTSNE(
   df.seurat,
   # tsne is NOT run on existing dimensionality reduction (eg pca)
@@ -365,10 +364,12 @@ DimPlot(
     "Batch",
     "tSNE_NN")
 )
+}
 # run umap ####
 # make umap container to hold umap results
 umap <- list()
 # run umap on seurat
+if (!just_pca) {
 df.seurat <- RunUMAP(
   df.seurat,
   # umap is NOT run on existing dimensionality reduction (eg pca)
@@ -431,7 +432,7 @@ DimPlot(
     "Batch",
     "UMAP_NN")
 )
-
+}
 # save meta ####
 if (avg_profile) {
   write.csv(df.seurat@meta.data,
@@ -462,6 +463,7 @@ write.csv(pca$top_features_df,
           paste(
             "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_pca_top_features.csv", sep = "")
 )
+if (!just_pca) {
 if (avg_profile) {
   write.csv(tsne$embeddings,
             paste(
@@ -507,4 +509,5 @@ write.csv(neighbors$knn_umap,
           paste(
             "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_knn_umap.csv", sep = "")
 )
+}
 rm(list = ls())
