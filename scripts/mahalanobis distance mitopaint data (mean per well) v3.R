@@ -19,7 +19,7 @@ library(emmeans)
 library(purrr)
 library(cowplot)
 # set file variables ####
-file_name <- "cPaintSpace2_N1_N2_N3"
+file_name <- "mPaintDR2_N2_FOV_WELL11"
 integrate_state <- "integrated"
 redu_state <- "redu"
 pc_use <- 10

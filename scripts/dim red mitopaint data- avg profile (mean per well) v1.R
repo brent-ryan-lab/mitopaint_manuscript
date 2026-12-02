@@ -10,7 +10,7 @@ library(data.table)
 library(Seurat)
 library(tidyverse)
 # set variables ####
-file_name <- "mPaintDR2_N2_N3_N4"
+file_name <- "mPaintDR2_N2_FOV_WELL11"
 redu_state <- "redu"
 integrate_state <- "integrated"
 dims_use <- 1:50
@@ -507,4 +507,4 @@ write.csv(neighbors$knn_umap,
           paste(
             "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_knn_umap.csv", sep = "")
 )
-#rm(list = ls())
+rm(list = ls())

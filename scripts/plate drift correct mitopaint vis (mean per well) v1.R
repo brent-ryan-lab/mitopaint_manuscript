@@ -1,9 +1,9 @@
-# Title: plate drift correct mitopaint vis (mean per well) v2
+# Title: plate drift correct mitopaint vis (mean per well) v3
 # Step: 2.1
 # R: 4.4.1
 # Author: Sarah Franks
 # Project: mitopaint manuscript
-# Last edit: 18-06-2026
+# Last edit: 02-12-2026
 
 # load packages ####
 library(data.table)
@@ -462,6 +462,7 @@ chan_cols <- c(
   "BFP" = "#7E8CF3FF",
   "Other" = "grey60"
 )
+match_ids <- c(681, 1703, 2762, 1685, 410, 2982, 2596, 257, 2505, 1167, 581, 272)
 # create a function to load data ####
 load_data <- function(batch_name, file_name, dmso_wells) {
   # load plate drift corrected data as df
@@ -569,7 +570,11 @@ select_ids <- function(fit_table, n_random = 4, seed = 42) {
   unique(c(lm2_slice$ID, lm1_slice$ID, lm0_slice$ID))
 }
 # create function to generate plate drift QC plots of dmso + pos_control####
-qc_plots <- function(batch_obj, plot_condition = "DMSO_0") {
+qc_plots <- function(
+    batch_obj,
+    plot_condition = "DMSO_0",
+    match_ids = NULL
+) {
   # df is data after plate drift correction
   df <- batch_obj$df
   # df_raw is raw data before plate drift correction
@@ -589,7 +594,13 @@ qc_plots <- function(batch_obj, plot_condition = "DMSO_0") {
   df_p <- df[rownames(meta_p), , drop = FALSE]
   df_raw_p <- df_raw[rownames(meta_p), , drop = FALSE]
   # select for IDs to plot
-  qc_ids <- select_ids(fits)
+  if (is.null(match_ids)) {
+    # automatically select feature IDs for each batch
+    qc_ids <- select_ids(fits)
+  } else {
+    # use predefined feature IDs for all batches
+    qc_ids <- match_ids
+  }
   # make plots list
   pdf_list <- lapply(qc_ids, function(ID) {
     feature_name <- colnames(df)[ID]
@@ -699,11 +710,20 @@ qc_plots <- function(batch_obj, plot_condition = "DMSO_0") {
   return(batch_obj)
 }
 # run function to generate plate drift QC plots (for dmso only) ####
-plots_dmso <- lapply(batches, qc_plots)
+plots_dmso <- lapply(
+  batches,
+  qc_plots,
+  match_ids = match_ids
+)
 # open dmso qc plots in viewer
 walk(plots_dmso, ~ print(.x$qc_plot))
 # run function to generate plate drift QC plots (for dmso and pos_control) ####
-plots_p <- lapply(batches, qc_plots, plot_condition = pos_control)
+plots_p <- lapply(
+  batches,
+  qc_plots,
+  plot_condition = pos_control,
+  match_ids = match_ids
+)
 # open positive control qc plots in viewer
 walk(plots_p, ~ print(.x$qc_plot))
 # create function to plot drift corrected features by channel ####

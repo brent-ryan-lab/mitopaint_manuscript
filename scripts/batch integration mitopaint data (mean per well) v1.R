@@ -11,18 +11,85 @@ library(Seurat)
 library(purrr)
 # set variables ####
 batches_info <- list(
-  N1 = list(
-    file_name = "SF240627_mPaintDR2_N2"
+  N2_FOV1_WELL11 = list(
+    file_name = "SF240627_mPaintDR2_N2_FOV1_WELL11",
+    dmso_wells = c("2_9","2_2","3_2","3_9","4_9","4_2","5_2","5_9","6_9","6_2",             
+                   "7_2","7_9","8_9","8_2","9_2","9_9","10_9","10_2","11_2","11_9",         
+                   "12_9","12_2","13_2","13_9","14_9","14_2","15_2","15_9",                 
+                   "16_9","16_2","17_2","17_9","18_9","18_2","19_2","19_9",                 
+                   "20_9","20_2","21_2","21_9","22_9","22_2","23_2","23_9")
   ),
-  N2 = list(
-    file_name = "SF240704_mPaintDR2_N3"
+  N2_FOV2_WELL11 = list(
+    file_name = "SF240627_mPaintDR2_N2_FOV2_WELL11",
+    dmso_wells = c("2_9","2_2","3_2","3_9","4_9","4_2","5_2","5_9","6_9","6_2",              
+                   "7_2","7_9","8_9","8_2","9_2","9_9","10_9","10_2","11_2","11_9",          
+                   "12_9","12_2","13_2","13_9","14_9","14_2","15_2","15_9",                 
+                   "16_9","16_2","17_2","17_9","18_9","18_2","19_2","19_9",                  
+                   "20_9","20_2","21_2","21_9","22_9","22_2","23_2","23_9")
   ),
-  N3 = list(
-    file_name = "SF240711_mPaintDR2_N4"
+  N2_FOV3_WELL11 = list(
+    file_name = "SF240627_mPaintDR2_N2_FOV3_WELL11",
+    dmso_wells = c("2_9","2_2","3_2","3_9","4_9","4_2","5_2","5_9","6_9","6_2",                
+                   "7_2","7_9","8_9","8_2","9_2","9_9","10_9","10_2","11_2","11_9",          
+                   "12_9","12_2","13_2","13_9","14_9","14_2","15_2","15_9",                
+                   "16_9","16_2","17_2","17_9","18_9","18_2","19_2","19_9",               
+                   "20_9","20_2","21_2","21_9","22_9","22_2","23_2","23_9")
+  ),
+  N2_FOV4_WELL11 = list(
+    file_name = "SF240627_mPaintDR2_N2_FOV4_WELL11",
+    dmso_wells = c("2_9","2_2","3_2","3_9","4_9","4_2","5_2","5_9","6_9","6_2",                  
+                   "7_2","7_9","8_9","8_2","9_2","9_9","10_9","10_2","11_2","11_9",              
+                   "12_9","12_2","13_2","13_9","14_9","14_2","15_2","15_9",                  
+                   "16_9","16_2","17_2","17_9","18_9","18_2","19_2","19_9",                  
+                   "20_9","20_2","21_2","21_9","22_9","22_2","23_2","23_9")
+  ),
+  N2_FOV5_WELL11 = list(
+    file_name = "SF240627_mPaintDR2_N2_FOV5_WELL11",
+    dmso_wells = c("2_9","2_2","3_2","3_9","4_9","4_2","5_2","5_9","6_9","6_2",              
+                   "7_2","7_9","8_9","8_2","9_2","9_9","10_9","10_2","11_2","11_9",          
+                   "12_9","12_2","13_2","13_9","14_9","14_2","15_2","15_9",                 
+                   "16_9","16_2","17_2","17_9","18_9","18_2","19_2","19_9",                  
+                   "20_9","20_2","21_2","21_9","22_9","22_2","23_2","23_9")
+  ),
+  N2_FOV6_WELL11 = list(
+    file_name = "SF240627_mPaintDR2_N2_FOV6_WELL11",
+    dmso_wells = c("2_9","2_2","3_2","3_9","4_9","4_2","5_2","5_9","6_9","6_2",                    
+                   "7_2","7_9","8_9","8_2","9_2","9_9","10_9","10_2","11_2","11_9",                
+                   "12_9","12_2","13_2","13_9","14_9","14_2","15_2","15_9",                  
+                   "16_9","16_2","17_2","17_9","18_9","18_2","19_2","19_9",                
+                   "20_9","20_2","21_2","21_9","22_9","22_2","23_2","23_9")
+  ),
+  N2_FOV7_WELL11 = list(
+    file_name = "SF240627_mPaintDR2_N2_FOV7_WELL11",
+    dmso_wells = c("2_9","2_2","3_2","3_9","4_9","4_2","5_2","5_9","6_9","6_2",                    
+                   "7_2","7_9","8_9","8_2","9_2","9_9","10_9","10_2","11_2","11_9",                    
+                   "12_9","12_2","13_2","13_9","14_9","14_2","15_2","15_9",                   
+                   "16_9","16_2","17_2","17_9","18_9","18_2","19_2","19_9",                    
+                   "20_9","20_2","21_2","21_9","22_9","22_2","23_2","23_9")
+  ),
+  N2_FOV8_WELL11 = list(
+    file_name = "SF240627_mPaintDR2_N2_FOV8_WELL11",
+    dmso_wells = c("2_9","2_2","3_2","3_9","4_9","4_2","5_2","5_9","6_9","6_2",                    
+                   "7_2","7_9","8_9","8_2","9_2","9_9","10_9","10_2","11_2","11_9",                    
+                   "12_9","12_2","13_2","13_9","14_9","14_2","15_2","15_9",                    
+                   "16_9","16_2","17_2","17_9","18_9","18_2","19_2","19_9",                    
+                   "20_9","20_2","21_2","21_9","22_9","22_2","23_2","23_9")
+  ),
+  N2_FOV9_WELL11 = list(
+    file_name = "SF240627_mPaintDR2_N2_FOV9_WELL11",
+    dmso_wells = c("2_9","2_2","3_2","3_9","4_9","4_2","5_2","5_9","6_9","6_2",                    
+                   "7_2","7_9","8_9","8_2","9_2","9_9","10_9","10_2","11_2","11_9",                    
+                   "12_9","12_2","13_2","13_9","14_9","14_2","15_2","15_9",                    
+                   "16_9","16_2","17_2","17_9","18_9","18_2","19_2","19_9",                    
+                   "20_9","20_2","21_2","21_9","22_9","22_2","23_2","23_9")
   )
 )
-file_name <- "mPaintDR2_N2_N3_N4"
+file_name <- "mPaintDR2_N2_FOV_WELL11"
 k_weight <- 50
+dim <- 1:30
+k_anchor <- 5
+k_filter <- 200
+k_score <- 30
 # create a function to load data ####
 load_data <- function(file_name) {
   # load zscore data as df
@@ -108,69 +175,6 @@ unintegrated$meta <- purrr::map(
   "meta"
 ) |>
   dplyr::bind_rows()
-# integrate data only when there is more than one batch ####
-if (length(batches) > 1) {
-  
-  message(
-    length(batches),
-    " batches detected: running batch integration."
-  )
-  
-  # convert each batch to a Seurat object
-  df.seurat <- purrr::map(
-    batches,
-    make_seurat_object
-  )
-  
-  # find integration anchors
-  anchors <- FindIntegrationAnchors(
-    object.list = df.seurat,
-    # only integrate features shared across all batches
-    anchor.features = Reduce(
-      intersect,
-      purrr::map(
-        batches,
-        ~ colnames(.x$df)
-      )
-    ),
-    scale = FALSE
-  )
-  
-  # integrate batches
-  integrated.seurat <- IntegrateData(
-    anchorset = anchors,
-    k.weight = k_weight
-  )
-  
-  # put integrated data in a single table
-  integrated <- list()
-  
-  integrated$df <- as.data.frame(
-    t(
-      GetAssayData(
-        integrated.seurat,
-        assay = "integrated",
-        layer = "data"
-      )
-    )
-  )
-  
-  integrated$meta <- integrated.seurat@meta.data
-  
-  # safety check
-  stopifnot(
-    identical(
-      rownames(integrated$df),
-      rownames(integrated$meta)
-    )
-  )
-  
-} else {
-  
-  message(
-    "Only one batch detected: skipping batch integration."
-  )
-}
 # create function to convert one batch to a Seurat object ####
 make_seurat_object <- function(batch_obj) {
   # fetch zscore and metadata
@@ -219,6 +223,10 @@ if (length(batches) > 1) {
   # find integration anchors
   anchors <- FindIntegrationAnchors(
     object.list = df.seurat,
+    dims = dim,
+    k.anchor = k_anchor,
+    k.filter = k_filter,
+    k.score = k_score,
     # only integrate features shared across all batches
     anchor.features = Reduce(
       intersect,
