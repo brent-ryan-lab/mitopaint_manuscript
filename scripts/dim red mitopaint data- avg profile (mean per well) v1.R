@@ -10,11 +10,14 @@ library(data.table)
 library(Seurat)
 library(tidyverse)
 # set variables ####
-file_name <- "mPaintDR2_N2_FOV1_WELL1"
+file_name <- "mPaintDR2_N2_FOV9_WELL11"
 redu_state <- "redu"
 integrate_state <- "unintegrated"
-npcs <- 20
-dims_use <- 1:20
+npcs <- 50
+dims_use <- 1:50
+avg_profile <- FALSE
+k_param <- 16
+res <- 1
 just_pca <- TRUE
 # load data ####
 # load data as df
@@ -288,7 +291,7 @@ DimPlot(
   group.by = c(
     "Compound",
     "Concentration",
-#    "Batch",
+    #    "Batch",
     "PCA_NN")
 )
 # run tsne ####
@@ -296,156 +299,156 @@ DimPlot(
 tsne <- list()
 # run tsne on seurat
 if (!just_pca) {
-df.seurat <- RunTSNE(
-  df.seurat,
-  # tsne is NOT run on existing dimensionality reduction (eg pca)
-  dims = NULL,
-  reduction = NULL,
-  # tsne is calculated from entire original feature space (all feature rows)
-  features = rownames(df.seurat),
-  # perplexity = how many nearby points to a point to preserve a relationship
-  # lower perplexity = preserve local, higher perplexity = preserve global
-  perplexity = perplexity,
-  # max_iter = how many iterations tsne spends to optimise points
-  # higher iterations = more optimisation, but takes longer computing
-  max_iter = max_iter,
-  reduction.name = "tsne",
-  # set seed so results are reproducible
-  seed.use = 42
-)
-# find tsne nearest neighbors for seurat
-# keep neighbor object
-df.seurat <- FindNeighbors(
-  df.seurat,
-  # dims dictates to use the two tsne dimensions
-  dims = 1:2,
-  # k_param dictates how many nearest neighbors each point should have
-  # this is dependent of number of technical well replicates in experiment
-  k.param = k_param,
-  return.neighbor = TRUE,
-  reduction = "tsne",
-  graph.name = "tsne_neighbor"
-)
-# also keep graphs for clustering
-df.seurat <- FindNeighbors(
-  df.seurat,
-  dims = 1:2,
-  k.param = k_param,
-  return.neighbor = FALSE,
-  reduction = "tsne",
-  graph.name = c("tsne_nn", "tsne_snn")
-)
-# save nn graphs in graphs
-graphs$tsne_nn <- df.seurat@graphs[["tsne_nn"]]
-# save neighbor in neighbors
-neighbors$tsne_neighbor <- df.seurat@neighbors[["tsne_neighbor"]]
-# find tsne clusters for seurat, based on tsne nearest neighbors
-df.seurat <- FindClusters(
-  df.seurat,
-  # resolution dictates how granular the clustering is
-  # higher res = more clusters, lower res = less clusters
-  # this is tuneable based on how many subpopulations are expected
-  resolution = res,
-  graph.name = "tsne_snn",
-  cluster.name = "tSNE_NN"
-)
-# store tsne embeddings (row names = wells, col names = tsne) in a dataframe
-tsne$embeddings <- as.data.frame(
-  Embeddings(df.seurat, "tsne")
-)
-# View rough tsne dimplot just to visually inspect data
-DimPlot(
-  df.seurat,
-  reduction = "tsne",
-  # coloured by compound, concentration, batch and tsne clusters
-  group.by = c(
-#    "Compound",
-    "Concentration",
-    "Batch",
-    "tSNE_NN")
-)
+  df.seurat <- RunTSNE(
+    df.seurat,
+    # tsne is NOT run on existing dimensionality reduction (eg pca)
+    dims = NULL,
+    reduction = NULL,
+    # tsne is calculated from entire original feature space (all feature rows)
+    features = rownames(df.seurat),
+    # perplexity = how many nearby points to a point to preserve a relationship
+    # lower perplexity = preserve local, higher perplexity = preserve global
+    perplexity = perplexity,
+    # max_iter = how many iterations tsne spends to optimise points
+    # higher iterations = more optimisation, but takes longer computing
+    max_iter = max_iter,
+    reduction.name = "tsne",
+    # set seed so results are reproducible
+    seed.use = 42
+  )
+  # find tsne nearest neighbors for seurat
+  # keep neighbor object
+  df.seurat <- FindNeighbors(
+    df.seurat,
+    # dims dictates to use the two tsne dimensions
+    dims = 1:2,
+    # k_param dictates how many nearest neighbors each point should have
+    # this is dependent of number of technical well replicates in experiment
+    k.param = k_param,
+    return.neighbor = TRUE,
+    reduction = "tsne",
+    graph.name = "tsne_neighbor"
+  )
+  # also keep graphs for clustering
+  df.seurat <- FindNeighbors(
+    df.seurat,
+    dims = 1:2,
+    k.param = k_param,
+    return.neighbor = FALSE,
+    reduction = "tsne",
+    graph.name = c("tsne_nn", "tsne_snn")
+  )
+  # save nn graphs in graphs
+  graphs$tsne_nn <- df.seurat@graphs[["tsne_nn"]]
+  # save neighbor in neighbors
+  neighbors$tsne_neighbor <- df.seurat@neighbors[["tsne_neighbor"]]
+  # find tsne clusters for seurat, based on tsne nearest neighbors
+  df.seurat <- FindClusters(
+    df.seurat,
+    # resolution dictates how granular the clustering is
+    # higher res = more clusters, lower res = less clusters
+    # this is tuneable based on how many subpopulations are expected
+    resolution = res,
+    graph.name = "tsne_snn",
+    cluster.name = "tSNE_NN"
+  )
+  # store tsne embeddings (row names = wells, col names = tsne) in a dataframe
+  tsne$embeddings <- as.data.frame(
+    Embeddings(df.seurat, "tsne")
+  )
+  # View rough tsne dimplot just to visually inspect data
+  DimPlot(
+    df.seurat,
+    reduction = "tsne",
+    # coloured by compound, concentration, batch and tsne clusters
+    group.by = c(
+      #    "Compound",
+      "Concentration",
+      "Batch",
+      "tSNE_NN")
+  )
 }
 # run umap ####
 # make umap container to hold umap results
 umap <- list()
 # run umap on seurat
 if (!just_pca) {
-df.seurat <- RunUMAP(
-  df.seurat,
-  # umap is NOT run on existing dimensionality reduction (eg pca)
-  dims = NULL,
-  reduction = NULL,
-  # umap is calculated from entire original feature space (all feature rows)
-  features = rownames(df.seurat),
-  reduction.name = "umap",
-  # set seed so results are reproducible
-  seed.use = 42
-)
-# find umap nearest neighbors for seurat
-# keep neighbor object
-df.seurat <- FindNeighbors(
-  df.seurat,
-  # dims dictates to use the two umap dimensions
-  dims = 1:2,
-  # k_param dictates how many nearest neighbors each point should have
-  # this is dependent of number of technical well replicates in experiment
-  k.param = k_param,
-  return.neighbor = TRUE,
-  reduction = "umap",
-  graph.name = "umap_neighbor"
-)
-# also keep graphs for clustering
-df.seurat <- FindNeighbors(
-  df.seurat,
-  dims = 1:2,
-  k.param = k_param,
-  return.neighbor = FALSE,
-  reduction = "umap",
-  graph.name = c("umap_nn", "umap_snn")
-)
-# save nn graphs in graphs
-graphs$umap_nn <- df.seurat@graphs[["umap_nn"]]
-# save neighbor in neighbors
-neighbors$umap_neighbor <- df.seurat@neighbors[["umap_neighbor"]]
-# find umap clusters for seurat, based on umap nearest neighbors
-df.seurat <- FindClusters(
-  df.seurat,
-  # resolution dictates how granular the clustering is
-  # higher res = more clusters, lower res = less clusters
-  # this is tuneable based on how many subpopulations are expected
-  resolution = res,
-  graph.name = "umap_snn",
-  cluster.name = "UMAP_NN"
-)
-# store umap embeddings (row names = wells, col names = umap) in a dataframe
-umap$embeddings <- as.data.frame(
-  Embeddings(df.seurat, "umap")
-)
-# View rough umap dimplot just to visually inspect data
-DimPlot(
-  df.seurat,
-  reduction = "umap",
-  # coloured by compound, concentration, batch and umap clusters
-  group.by = c(
-#    "Compound",
-    "Concentration",
-    "Batch",
-    "UMAP_NN")
-)
+  df.seurat <- RunUMAP(
+    df.seurat,
+    # umap is NOT run on existing dimensionality reduction (eg pca)
+    dims = NULL,
+    reduction = NULL,
+    # umap is calculated from entire original feature space (all feature rows)
+    features = rownames(df.seurat),
+    reduction.name = "umap",
+    # set seed so results are reproducible
+    seed.use = 42
+  )
+  # find umap nearest neighbors for seurat
+  # keep neighbor object
+  df.seurat <- FindNeighbors(
+    df.seurat,
+    # dims dictates to use the two umap dimensions
+    dims = 1:2,
+    # k_param dictates how many nearest neighbors each point should have
+    # this is dependent of number of technical well replicates in experiment
+    k.param = k_param,
+    return.neighbor = TRUE,
+    reduction = "umap",
+    graph.name = "umap_neighbor"
+  )
+  # also keep graphs for clustering
+  df.seurat <- FindNeighbors(
+    df.seurat,
+    dims = 1:2,
+    k.param = k_param,
+    return.neighbor = FALSE,
+    reduction = "umap",
+    graph.name = c("umap_nn", "umap_snn")
+  )
+  # save nn graphs in graphs
+  graphs$umap_nn <- df.seurat@graphs[["umap_nn"]]
+  # save neighbor in neighbors
+  neighbors$umap_neighbor <- df.seurat@neighbors[["umap_neighbor"]]
+  # find umap clusters for seurat, based on umap nearest neighbors
+  df.seurat <- FindClusters(
+    df.seurat,
+    # resolution dictates how granular the clustering is
+    # higher res = more clusters, lower res = less clusters
+    # this is tuneable based on how many subpopulations are expected
+    resolution = res,
+    graph.name = "umap_snn",
+    cluster.name = "UMAP_NN"
+  )
+  # store umap embeddings (row names = wells, col names = umap) in a dataframe
+  umap$embeddings <- as.data.frame(
+    Embeddings(df.seurat, "umap")
+  )
+  # View rough umap dimplot just to visually inspect data
+  DimPlot(
+    df.seurat,
+    reduction = "umap",
+    # coloured by compound, concentration, batch and umap clusters
+    group.by = c(
+      #    "Compound",
+      "Concentration",
+      "Batch",
+      "UMAP_NN")
+  )
 }
 # save meta ####
 if (avg_profile) {
   write.csv(df.seurat@meta.data,
-          paste(
-            "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_avg_dimred_meta.csv", sep = ""))
+            paste(
+              "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_avg_dimred_meta.csv", sep = ""))
   write.csv(df_avg,
             paste(
               "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_avg_data.csv", sep = ""))
-  } else {
-    write.csv(df.seurat@meta.data,
-              paste(
-                "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_dimred_meta.csv", sep = "")
-) }
+} else {
+  write.csv(df.seurat@meta.data,
+            paste(
+              "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_dimred_meta.csv", sep = "")
+  ) }
 # save data ####
 write.csv(pca$embeddings,
           paste(
@@ -464,50 +467,50 @@ write.csv(pca$top_features_df,
             "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_pca_top_features.csv", sep = "")
 )
 if (!just_pca) {
-if (avg_profile) {
-  write.csv(tsne$embeddings,
+  if (avg_profile) {
+    write.csv(tsne$embeddings,
+              paste(
+                "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_avg_tsne_embeddings.csv", sep = "")
+    )
+    write.csv(umap$embeddings,
+              paste(
+                "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_avg_umap_embeddings.csv", sep = "")
+    )  
+  } else {
+    write.csv(tsne$embeddings,
+              paste(
+                "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_tsne_embeddings.csv", sep = "")
+    )
+    write.csv(umap$embeddings,
+              paste(
+                "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_umap_embeddings.csv", sep = "")
+    )  
+  }
+  # save nn edge list
+  dir.create("data/processed", recursive = TRUE, showWarnings = FALSE)
+  iwalk(graphs, function(g, graph_name) {
+    edge_df <- Matrix::summary(g)
+    edge_df$from <- rownames(g)[edge_df$i]
+    edge_df$to <- colnames(g)[edge_df$j]
+    write.csv(
+      edge_df[, c("from", "to", "x")],
+      paste0(
+        "data/processed/",
+        file_name, "_",
+        integrate_state, "_",
+        redu_state, "_",
+        graph_name, "_edges.csv"
+      ),
+      row.names = FALSE
+    )
+  })
+  # save knn matrix of neighbor indices
+  neighbors$knn_pca <- SeuratObject::Indices(neighbors$pca_neighbor)
+  neighbors$knn_tsne <- SeuratObject::Indices(neighbors$tsne_neighbor)
+  neighbors$knn_umap <- SeuratObject::Indices(neighbors$umap_neighbor)
+  write.csv(neighbors$knn_umap,
             paste(
-              "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_avg_tsne_embeddings.csv", sep = "")
+              "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_knn_umap.csv", sep = "")
   )
-  write.csv(umap$embeddings,
-            paste(
-              "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_avg_umap_embeddings.csv", sep = "")
-  )  
-} else {
-  write.csv(tsne$embeddings,
-            paste(
-              "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_tsne_embeddings.csv", sep = "")
-  )
-  write.csv(umap$embeddings,
-            paste(
-              "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_umap_embeddings.csv", sep = "")
-  )  
-}
-# save nn edge list
-dir.create("data/processed", recursive = TRUE, showWarnings = FALSE)
-iwalk(graphs, function(g, graph_name) {
-  edge_df <- Matrix::summary(g)
-  edge_df$from <- rownames(g)[edge_df$i]
-  edge_df$to <- colnames(g)[edge_df$j]
-  write.csv(
-    edge_df[, c("from", "to", "x")],
-    paste0(
-      "data/processed/",
-      file_name, "_",
-      integrate_state, "_",
-      redu_state, "_",
-      graph_name, "_edges.csv"
-    ),
-    row.names = FALSE
-  )
-})
-# save knn matrix of neighbor indices
-neighbors$knn_pca <- SeuratObject::Indices(neighbors$pca_neighbor)
-neighbors$knn_tsne <- SeuratObject::Indices(neighbors$tsne_neighbor)
-neighbors$knn_umap <- SeuratObject::Indices(neighbors$umap_neighbor)
-write.csv(neighbors$knn_umap,
-          paste(
-            "data/processed/", file_name, "_", integrate_state, "_", redu_state, "_knn_umap.csv", sep = "")
-)
 }
 rm(list = ls())

@@ -1,9 +1,9 @@
-# Title: mahalanobis distance mitopaint data (mean per well) v3
+# Title: mahalanobis distance mitopaint data (mean per well) v4
 # Step: 7.
 # R: 4.4.1
 # Author: Sarah Franks
 # Project: mitopaint manuscript
-# Last edit: 09-11-26
+# Last edit: 03-12-26
 
 # load packages ####
 library(data.table)
@@ -19,14 +19,14 @@ library(emmeans)
 library(purrr)
 library(cowplot)
 # set file variables ####
-file_name <- "mPaintDR2_N2_FOV_WELL11"
-integrate_state <- "integrated"
+file_name <- "mPaintDR2_N2_FOV1_WELL1"
+integrate_state <- "unintegrated"
 redu_state <- "redu"
-pc_use <- 10
+pc_use <- 2
 pastel_cols <- lighten(c("#440154FF", "#238A8DFF"), amount = 0.3)
 avg_profile <- FALSE
 post_hoc <- "bonferroni"
-lmme_batch <- TRUE
+lmme_batch <- FALSE
 # create function to load data ####
 load_data <- function(file_name,
                       integrate_state,
@@ -357,12 +357,12 @@ md_stats$md_chi_mean <- md_stats$md_chi_p |>
     n = dplyr::n(),
     # mean Mahalanobis d-squared
     md2_mean = mean(
-      mahalanobis_d2_PC_10,
+      .data[[paste0("mahalanobis_d2_PC_", pc_use)]],
       na.rm = TRUE
     ),
     # standard deviation
     md2_sd = sd(
-      mahalanobis_d2_PC_10,
+      .data[[paste0("mahalanobis_d2_PC_", pc_use)]],
       na.rm = TRUE
     ),
     # standard error of the mean
@@ -396,7 +396,7 @@ md_summ_avg <- left_join(md_stats$md_chi_mean,
 # summarise well level stats into single df
 md_stats$md_chi_p <- md_stats$md_chi_p |> 
   dplyr::rename(
-    md2 = mahalanobis_d2_PC_10,
+    md2 = .data[[paste0("mahalanobis_d2_PC_", pc_use)]],
     chi_p = p_md, 
   ) |> 
   dplyr::select(c("md2", "chi_p")) |>
