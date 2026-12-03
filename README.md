@@ -3057,7 +3057,7 @@ k_score <- 30
 ```
 batches_info <- list(
   N2_FOV1_WELL1 = list(
-    file_name = "SF240627_mPaintDR2_N2_FOV1_WELL1",
+    file_name = "SF240627_mPaintDR2_N2_FOVX_WELL1",
     dmso_wells = c("2_9","2_2","3_2","3_9","4_9","4_2","5_2","5_9","6_9","6_2",           
                    "7_2","7_9","8_9","8_2","9_2","9_9","10_9","10_2","11_2","11_9",       
                    "12_9","12_2","13_2","13_9","14_9","14_2","15_2","15_9",                
@@ -3075,7 +3075,7 @@ dim <- 1:25
 ```
 batches_info <- list(
   N2_FOV9_WELL11 = list(
-    file_name = "SF240627_mPaintDR2_N2_FOV9_WELL11",
+    file_name = "SF240627_mPaintDR2_N2_FOVX_WELL2" to "SF240627_mPaintDR2_N2_FOVX_WELL11",
     dmso_wells = c("2_9","2_2","3_2","3_9","4_9","4_2","5_2","5_9","6_9","6_2",           
                    "7_2","7_9","8_9","8_2","9_2","9_9","10_9","10_2","11_2","11_9",       
                    "12_9","12_2","13_2","13_9","14_9","14_2","15_2","15_9",                
@@ -3224,9 +3224,9 @@ excl_feats <- c("Nucleus", "Nuclei", "mTagBFP2")
 ```
 - for mPaintDR2 (FOV1:9, WELLS1/2/3/4/6/11) use the following variables
 ```
-file_name <- "mPaintDR2_N2_FOV1_WELL1"
+file_name <- "mPaintDR2_N2_FOVX_WELLX"
 integrate_state <- "unintegrated"
-dataset_name <- "mPaintDR2_N2_FOV1_WELL1"
+dataset_name <- "mPaintDR2_N2_FOVX_WELLX"
 cor_thresh <- 0.95
 var_tol <- 1e-12
 excl_feats <- c("Nucleus", "Nuclei", "mTagBFP2")
@@ -3445,6 +3445,29 @@ max_iter <- 4000
 avg_profile <- FALSE
 npcs <- 50
 just_pca <- FALSE
+```
+- for mPaintDR2 (FOV1:9, WELLS1/2/3/4/6/11) use the following variables
+```
+file_name <- "mPaintDR2_N2_FOVX_WELL1" or "mPaintDR2_N2_FOVX_WELL2"
+redu_state <- "redu"
+integrate_state <- "unintegrated"
+npcs <- 20
+dims_use <- 1:20
+avg_profile <- FALSE
+k_param <- 5
+res <- 1
+just_pca <- TRUE
+```
+```
+file_name <- "mPaintDR2_N2_FOVX_WELL3" to "mPaintDR2_N2_FOVX_WELL11"
+redu_state <- "redu"
+integrate_state <- "unintegrated"
+npcs <- 50
+dims_use <- 1:50
+avg_profile <- FALSE
+k_param <- 16
+res <- 1
+just_pca <- TRUE
 ```
 ---
 ### `6.1` pca- dim red mitopaint vis (mean per well) 
@@ -4087,71 +4110,26 @@ avg_profile <- TRUE
 post_hoc <- "BH"
 lmme_batch <- FALSE
 ```
-- for mPaintDR2 (N2_FOV_WELL1) use the following variables
+- for mPaintDR2 (FOV1:9, WELLS1/2/3/4/6/11) use the following variables
 ```
-file_name <- "mPaintDR2_N2_FOV_WELL1"
-integrate_state <- "integrated"
+file_name <- "mPaintDR2_N2_FOVX_WELL2" or "mPaintDR2_N2_FOVX_WELL3"
+integrate_state <- "unintegrated"
+redu_state <- "redu"
+pc_use <- 2
+pastel_cols <- lighten(c("#440154FF", "#238A8DFF"), amount = 0.3)
+avg_profile <- FALSE
+post_hoc <- "bonferroni"
+lmme_batch <- FALSE
+```
+```
+file_name <- "mPaintDR2_N2_FOVX_WELL4" to "mPaintDR2_N2_FOVX_WELL11"
+integrate_state <- "unintegrated"
 redu_state <- "redu"
 pc_use <- 10
 pastel_cols <- lighten(c("#440154FF", "#238A8DFF"), amount = 0.3)
 avg_profile <- FALSE
 post_hoc <- "bonferroni"
-lmme_batch <- TRUE
-```
-- for mPaintDR2 (N2_FOV_WELL2) use the following variables
-```
-file_name <- "mPaintDR2_N2_FOV_WELL2"
-integrate_state <- "integrated"
-redu_state <- "redu"
-pc_use <- 10
-pastel_cols <- lighten(c("#440154FF", "#238A8DFF"), amount = 0.3)
-avg_profile <- FALSE
-post_hoc <- "bonferroni"
-lmme_batch <- TRUE
-```
-- for mPaintDR2 (N2_FOV_WELL3) use the following variables
-```
-file_name <- "mPaintDR2_N2_FOV_WELL3"
-integrate_state <- "integrated"
-redu_state <- "redu"
-pc_use <- 10
-pastel_cols <- lighten(c("#440154FF", "#238A8DFF"), amount = 0.3)
-avg_profile <- FALSE
-post_hoc <- "bonferroni"
-lmme_batch <- TRUE
-```
-- for mPaintDR2 (N2_FOV_WELL4) use the following variables
-```
-file_name <- "mPaintDR2_N2_FOV_WELL4"
-integrate_state <- "integrated"
-redu_state <- "redu"
-pc_use <- 10
-pastel_cols <- lighten(c("#440154FF", "#238A8DFF"), amount = 0.3)
-avg_profile <- FALSE
-post_hoc <- "bonferroni"
-lmme_batch <- TRUE
-```
-- for mPaintDR2 (N2_FOV_WELL6) use the following variables
-```
-file_name <- "mPaintDR2_N2_FOV_WELL6"
-integrate_state <- "integrated"
-redu_state <- "redu"
-pc_use <- 10
-pastel_cols <- lighten(c("#440154FF", "#238A8DFF"), amount = 0.3)
-avg_profile <- FALSE
-post_hoc <- "bonferroni"
-lmme_batch <- TRUE
-```
-- for mPaintDR2 (N2_FOV_WELL11) use the following variables
-```
-file_name <- "mPaintDR2_N2_FOV_WELL11"
-integrate_state <- "integrated"
-redu_state <- "redu"
-pc_use <- 10
-pastel_cols <- lighten(c("#440154FF", "#238A8DFF"), amount = 0.3)
-avg_profile <- FALSE
-post_hoc <- "bonferroni"
-lmme_batch <- TRUE
+lmme_batch <- FALSE
 ```
 ---
 ### `7.1` dr- mahalanobis distance classic readouts vis (mean per well) 
