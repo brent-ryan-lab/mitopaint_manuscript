@@ -16,9 +16,11 @@ note that the data (raw and processed) and outputs (data and figures) are not se
 
 ## usage
 - `1.` tidy raw mitopaint data (mean per well)
+  - `1.1` fov- subset wells and tidy raw mitopaint data (mean per well)
 - `2.` plate drift correct mitopaint data (mean per well)
   - `2.1` plate drift correct mitopaint vis (mean per well)
-  - `2.2` plate drift raw mitopaint vis (mean per well) 
+  - `2.2` plate drift raw mitopaint vis (mean per well)
+  - `2.3` plate drift dim red vis (mean per well)
 - `3.` robust zscore norm mitopaint data (mean per well) 
   - `3.1` robust zscore norm mitopaint vis (mean per well) 
 - `4.` batch integration mitopaint data (mean per well) 
@@ -45,9 +47,9 @@ note that the data (raw and processed) and outputs (data and figures) are not se
   - `7.1` dr- mahalanobis distance classic readouts vis (mean per well) 
   - `7.2` hits- mahalanobis distance mitopaint vis (mean per well) 
   - `7.3` library meta- merge library and hits metadata (mean per well)
+  - `7.4` fov- mahalanobis distance mitopaint vis (mean per well)
 - `8.` similarity heatmap mitopaint vis (mean per well) 
   - `8.1` profile heatmap mitopaint vis (mean per well) 
-    - `8.1.2` profile heatmap mitopaint vis- NN (mean per well)
   - `8.2` similarity heatmap mitopaint vis- NN (mean per well)
 - `9.` classic readouts mitopaint data (mean per well) 
   - `9.1` classic readouts pca vis (mean per well) 
@@ -4230,6 +4232,24 @@ library_name <- "SF250909_mPaintFDA_Library"
 file_name <- "mPaintFDA_N1_N2_N3_N4_N5_N6_N7_N8_meta_summary"
 ```
 ---
+### `7.4` fov- mahalanobis distance mitopaint vis (mean per well) ###
+- for mPaintDR2 (FOV1:9, WELLS1/2/3/4/6/11) use the following variables
+```
+file_name <- "mPaintDR2_N2"
+raw_file_name <- "SF240627_mPaintDR2_N2"
+integrate_state <- "unintegrated"
+fov_info <- c(1:9)
+wells_info <- list(
+  WELL1 = c(2,23),
+  WELL2 = c(2,9,16,23),
+  WELL3 = c(2,6,10,14,18,23),
+  WELL4 = c(1,5,8,11,14,17,20,23),
+  WELL6 = c(2,4,6,8,10,12,13,15,17,19,21,23),
+  WELL11 = NULL)
+pc_use <- list(WELL1 = 2, WELL2 = 2, 
+               WELL3 = 10, WELL4 = 10, WELL6 = 10, WELL11 = 10)
+```
+---
 ### `8.` similarity heatmap mitopaint vis (mean per well) 
 - for mPaintDR2_N2_N3_N4 use the following variables
 ```
@@ -4383,17 +4403,17 @@ file_name <- "mPaintFDA_N1_N2_N3_N4_N5_N6_N7_N8"
 integrate_state <- "integrated"
 redu_state <- "redu"
 annot_feats_disc <- c("PCA_NN", "UMAP_NN", "Batch", "Compound_ID")
-pca_nn_cols <- scales::hue_pal()(11)
-umap_nn_cols <- scales::hue_pal()(18)
+pca_nn_cols <- scales::hue_pal()(13)
+umap_nn_cols <- scales::hue_pal()(28)
 batch_cols <- lighten(c(viridis(8)), amount = 0.3)
+pos_ctrls <- c("SodiumArsenite", "ROT", "Oligomycin", "Nocodazole", "MLN4924",
+               "MitoQ", "CytochalasinD", "Chloroquine", "CCCP", "AntimycinA")
 comp_id_cols <- c(Library = "lightgrey", setNames(scales::hue_pal()(10),pos_ctrls))
 col_scale <- c("blue", "white", "red")
 plot_width <- 20
 plot_height <- 15
 avg_profile <- TRUE
 incl_dmso <- FALSE
-pos_ctrls <- c("SodiumArsenite", "ROT", "Oligomycin", "Nocodazole", "MLN4924",
-               "MitoQ", "CytochalasinD", "Chloroquine", "CCCP", "AntimycinA")
 ```
 ---
 ### `9.` classic readouts mitopaint data (mean per well) 
@@ -4864,3 +4884,14 @@ plot_feats <- c("Intensity Cytoplasm TMRM test Mean",
 avg_profile <- FALSE
 ```
 - for mPaintFDA_N1_N2_N3_N4_N5_N6_N7_N8 use the following variables
+```
+file_name_paint <- "mPaintFDA_N1_N2_N3_N4_N5_N6_N7_N8"
+file_name_classic <- "mPaintFDA_N1_N2_N3_N4_N5_N6_N7_N8_Classic"
+redu_state <- "redu"
+integrate_state <- "integrated"
+plot_feats <- c("Intensity Cytoplasm TMRM test Mean",
+                "Intensity Cytoplasm CellRox Deep Red test Mean",
+                "Number of Mitophagy Spots Selected- per Cell",
+                "mkeima ph7 mitochondria Ratio Width to Length")
+avg_profile <- TRUE
+```

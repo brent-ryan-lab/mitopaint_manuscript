@@ -19,17 +19,17 @@ file_name <- "mPaintFDA_N1_N2_N3_N4_N5_N6_N7_N8"
 integrate_state <- "integrated"
 redu_state <- "redu"
 annot_feats_disc <- c("PCA_NN", "UMAP_NN", "Batch", "Compound_ID")
-pca_nn_cols <- scales::hue_pal()(11)
-umap_nn_cols <- scales::hue_pal()(18)
+pca_nn_cols <- scales::hue_pal()(13)
+umap_nn_cols <- scales::hue_pal()(28)
 batch_cols <- lighten(c(viridis(8)), amount = 0.3)
+pos_ctrls <- c("SodiumArsenite", "ROT", "Oligomycin", "Nocodazole", "MLN4924",
+               "MitoQ", "CytochalasinD", "Chloroquine", "CCCP", "AntimycinA")
 comp_id_cols <- c(Library = "lightgrey", setNames(scales::hue_pal()(10),pos_ctrls))
 col_scale <- c("blue", "white", "red")
 plot_width <- 20
 plot_height <- 15
 avg_profile <- TRUE
 incl_dmso <- FALSE
-pos_ctrls <- c("SodiumArsenite", "ROT", "Oligomycin", "Nocodazole", "MLN4924",
-               "MitoQ", "CytochalasinD", "Chloroquine", "CCCP", "AntimycinA")
 # set function to load data ####
 load_data <- function(file_name,
                       integrate_state,
@@ -269,7 +269,6 @@ stats <- calc_heatmap_stats(
   heatmap_matrix,
   annot_df_stats,
   annot_feats_disc,
-  annot_feats_cont,
   n_permanova = 999
 )
 # save heatmap ####
